@@ -122,6 +122,63 @@ The pane also offers Reveal and Copy path.
 The band offers ship (`s`), open (`o`), and dismiss (`n`).
 Ship means a local copy. It does not upload or email the file.
 
+## session-panel
+
+| Command | Result |
+| --- | --- |
+| `/session` | Open or close the Session pane |
+
+The pane opens at session start. A pane that opens without a command needs a wide window.
+In a narrow window, run `/session`.
+
+The pane has five cards. Each card opens or closes with its title, and keeps that state across sessions.
+
+- **Progress** shows the task list of the Claude Code desktop app (`update_plan`).
+  A `wrap_up` call marks all steps as done. Subagent calls do not change the list.
+- **Outputs** lists the files that the session made for you, newest first.
+  Files from the main agent and from subagents count. The card adds a file when:
+  - A SendUserFile call sends it, or an Artifact call publishes it.
+  - A Write call creates it. A Write that changes a file from before does not count.
+  - A shell command names it and changes it while the command runs. Only these extensions count:
+    `.pdf`, `.pptx`, `.docx`, `.xlsx`, `.html`, `.png`, `.jpg`, `.mp4`, `.mov`, `.zip`.
+    The card does not examine a command that runs in the background.
+
+  An Edit, a NotebookEdit, or a Write to an old file only moves a listed file to the top.
+  The card does not add the agent's own files. These are scratchpad and `/tmp/` files, hidden
+  files and folders such as `.claude` and `.git`, and files with the session ID in their path.
+  For a file in the working directory, only the part of the path below that directory counts.
+  Thus a worktree session under `.claude/worktrees/` shows its new files.
+
+  A sent or published file is always added. Sent scratchpad files are dim. The list keeps 100 paths.
+  A click opens the file in the desktop Files pane. The app opens only files in the working
+  directory or a granted folder. Other files show a toast with the reason.
+- **Used** shows one chip for each MCP server, skill, Web search, and Web fetch that the session used.
+  The card does not show app servers (`ccd_*`) or servers that have an ID as their name.
+
+- **Subagents** shows one row for each Agent call with its description, model, tokens, time, and price.
+  A bar compares its tokens with the largest agent. A background agent shows "running"
+  until its turn ends.
+  The tokens and the price are sums over all the model calls of that agent. The tokens include
+  input, output, cache read, and cache write tokens. The Agent result gives the tokens of the last
+  call only, so the card does not use that number.
+  The price is the API list price in US dollars. It is not a subscription bill.
+  A cache write counts at the 5-minute rate. A Claude Haiku 5.5 call with a prompt over 100K tokens counts at the higher rate.
+  The row shows no price if a call used a model that is not in the price table of the mod.
+  The row shows only the time if the mod did not see the model calls of that agent.
+- **Mods** lists the mods of the `claude-mods` and `nateherk-mods` marketplaces from the user
+  `enabledPlugins` setting. Each row has a switch on its right side: a green line with the knob on
+  the right means on, a red line with the knob on the left means off. The terminal draws it as text.
+  A click on the switch runs `claude plugin enable` or `claude plugin disable`, then `/reload-plugins`.
+  The row then watches this session for about six seconds and says what is true:
+  "live" (on and loaded), "off" (off and not loaded), "not loaded here" or "still loaded here".
+  A session that cannot reload plugins, such as one over a remote connection, keeps
+  the old state until a new session starts. A toast says which case applies.
+  The card refreshes after each turn, and "↻ Refresh" reads the state again.
+  The list does not show `session-panel`.
+
+The pane shows only the current session. It does not read other sessions or the transcript file.
+It starts empty after the mod loads, because it counts only tool calls that it sees.
+
 ---
 
 Canonical source: [docs/reference/mods.md](https://github.com/wszaq/claude-mods/blob/main/docs/reference/mods.md).
